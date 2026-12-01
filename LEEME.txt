@@ -1,0 +1,10 @@
+RECUERDO ETERNO - ARCHIVOS DEL SITIO
+Sube TODOS estos archivos a la raíz del repositorio GitHub:
+- index.html
+- targets.mind
+- video.mp4
+- recuerdo.jpg
+
+Luego GitHub Pages publicará la experiencia en la dirección del repositorio.
+El video comienza al tocar “Iniciar mi recuerdo”; esto es necesario por las restricciones de audio y cámara de los navegadores.
+La imagen de seguimiento corresponde a recuerdo.jpg. Imprime la fotografía sin recortarla y con la misma proporción.
