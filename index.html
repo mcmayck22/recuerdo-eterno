@@ -9,10 +9,13 @@
   <style>
     html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:#111;color:white}
     #welcome{position:fixed;z-index:10;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:linear-gradient(#000b,#000e),url('recuerdo.jpg') center/cover}
-    #welcome h1{font-size:28px;margin:0 0 12px} #welcome p{max-width:440px;line-height:1.5}
+    #welcome h1{font-size:28px;margin:0 0 12px}
+    #welcome p{max-width:440px;line-height:1.5}
     #start{font-size:18px;padding:16px 24px;border:0;border-radius:12px;background:#fff;color:#111;font-weight:bold}
     #hint{position:fixed;z-index:5;bottom:18px;left:12px;right:12px;text-align:center;text-shadow:0 1px 5px #000;pointer-events:none}
     a-scene{position:fixed;inset:0}
+    /* Evita que aparezca un reproductor de video independiente en la página. */
+    video{display:none}
   </style>
 </head>
 <body>
@@ -22,37 +25,62 @@
     <button id="start">Iniciar mi recuerdo</button>
   </div>
   <div id="hint">Apunta la cámara hacia la fotografía completa</div>
-  <video id="memoryVideo" src="video.mp4" preload="auto" playsinline webkit-playsinline crossorigin="anonymous"></video>
+
   <a-scene
     mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no;"
     color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights"
     vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
-    <a-assets><video id="arVideo" src="video.mp4" preload="auto" playsinline webkit-playsinline crossorigin="anonymous"></video></a-assets>
+    <a-assets>
+      <video id="arVideo" src="video.mp4" preload="auto" playsinline webkit-playsinline crossorigin="anonymous"></video>
+    </a-assets>
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-    <a-entity mindar-image-target="targetIndex: 0">
-      <a-video src="#arVideo" width="1" height="0.6667" position="0 0 0"></a-video>
+    <a-entity id="photoTarget" mindar-image-target="targetIndex: 0">
+      <a-video id="memoryOverlay" src="#arVideo" width="1" height="0.6667"
+               position="0 0 0" visible="false"></a-video>
     </a-entity>
   </a-scene>
+
   <script>
-    const button=document.getElementById('start');
-    const welcome=document.getElementById('welcome');
-    const video=document.getElementById('arVideo');
-    const scene=document.querySelector('a-scene');
-    button.addEventListener('click', async()=>{
-      button.disabled=true; button.textContent='Abriendo cámara…';
+    const button = document.getElementById('start');
+    const welcome = document.getElementById('welcome');
+    const video = document.getElementById('arVideo');
+    const overlay = document.getElementById('memoryOverlay');
+    const scene = document.querySelector('a-scene');
+    let started = false;
+
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      button.textContent = 'Abriendo cámara…';
       try {
-        video.muted=true; video.volume=1;
+        // Desbloquea la reproducción con sonido mediante el toque del usuario.
+        video.muted = false;
+        video.volume = 1;
         await video.play();
+        video.pause();
+        video.currentTime = 0;
+
         await scene.systems['mindar-image-system'].start();
-        welcome.style.display='none';
-        video.play().catch(()=>{});
-      } catch(e) {
-        button.disabled=false; button.textContent='Reintentar';
+        started = true;
+        welcome.style.display = 'none';
+      } catch (e) {
+        button.disabled = false;
+        button.textContent = 'Reintentar';
         alert('No se pudo iniciar. Comprueba que abriste esta página con HTTPS y permite el uso de la cámara.');
       }
     });
-    scene.addEventListener('targetFound',()=>{ video.muted=false; video.play().catch(()=>{}); });
-    scene.addEventListener('targetLost',()=>{ video.pause(); });
+
+    scene.addEventListener('targetFound', () => {
+      if (!started) return;
+      overlay.setAttribute('visible', true);
+      video.play().catch(() => {});
+    });
+
+    scene.addEventListener('targetLost', () => {
+      overlay.setAttribute('visible', false);
+      video.pause();
+      // Evita que quede congelado el último fotograma sobre la cámara.
+      video.currentTime = 0;
+    });
   </script>
 </body>
 </html>
