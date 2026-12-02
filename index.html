@@ -31,6 +31,7 @@ video{display:none}
 <a-assets>
 <video id="video1" src="video.mp4" preload="auto" playsinline webkit-playsinline crossorigin="anonymous"></video>
 <video id="video2" src="video2.mp4" preload="auto" playsinline webkit-playsinline crossorigin="anonymous"></video>
+<video id="video3" src="video3.mp4" preload="auto" playsinline webkit-playsinline crossorigin="anonymous"></video>
 </a-assets>
 <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
@@ -40,6 +41,9 @@ video{display:none}
 <a-entity id="target2" mindar-image-target="targetIndex: 1">
 <a-video id="overlay2" src="#video2" width="1" height="0.75" position="0 0 0" visible="false"></a-video>
 </a-entity>
+<a-entity id="target3" mindar-image-target="targetIndex: 2">
+<a-video id="overlay3" src="#video3" width="1" height="0.6667" position="0 0 0" visible="false"></a-video>
+</a-entity>
 </a-scene>
 
 <script>
@@ -48,7 +52,8 @@ const welcome=document.getElementById('welcome');
 const scene=document.querySelector('a-scene');
 const memories=[
  {target:document.getElementById('target1'),video:document.getElementById('video1'),overlay:document.getElementById('overlay1')},
- {target:document.getElementById('target2'),video:document.getElementById('video2'),overlay:document.getElementById('overlay2')}
+ {target:document.getElementById('target2'),video:document.getElementById('video2'),overlay:document.getElementById('overlay2')},
+ {target:document.getElementById('target3'),video:document.getElementById('video3'),overlay:document.getElementById('overlay3')}
 ];
 let started=false, activeMemory=null;
 
