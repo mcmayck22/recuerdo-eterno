@@ -7,93 +7,219 @@
 <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 <style>
-html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:#111;color:white}
-#welcome{position:fixed;z-index:10;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box;background:url('fondo-infantil.png') center/cover no-repeat}
-#welcome h1{font-size:28px;margin:0 0 12px;color:#123f7a;text-shadow:0 1px 0 #fff}
-#welcome p{max-width:440px;line-height:1.5;color:#173f70;background:#ffffffdf;padding:12px 16px;border-radius:16px}
-#start{font-size:18px;padding:16px 24px;border:3px solid #e4a900;border-radius:18px;background:#ffd329;color:#123f7a;font-weight:bold;box-shadow:0 4px 0 #d99c00}
-#hint{position:fixed;z-index:5;bottom:18px;left:12px;right:12px;text-align:center;text-shadow:0 1px 5px #000;pointer-events:none}
-a-scene{position:fixed;inset:0}
-video{display:none}
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  background: #111;
+  color: white;
+}
+
+/* Pantalla de bienvenida */
+#welcome {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: url('fondo-infantil.png') center/cover no-repeat;
+}
+#welcome h1 {
+  font-size: 28px;
+  margin: 0 0 12px;
+  color: #123f7a;
+  text-shadow: 0 1px 0 #fff;
+}
+#welcome p {
+  max-width: 440px;
+  line-height: 1.5;
+  color: #173f70;
+  background: #ffffffdf;
+  padding: 12px 16px;
+  border-radius: 16px;
+}
+#start {
+  font-size: 18px;
+  padding: 16px 24px;
+  border: 3px solid #e4a900;
+  border-radius: 18px;
+  background: #ffd329;
+  color: #123f7a;
+  font-weight: bold;
+  box-shadow: 0 4px 0 #d99c00;
+  cursor: pointer;
+}
+
+/* Guía inferior en modo cámara */
+#hint {
+  position: fixed;
+  z-index: 5;
+  bottom: 24px;
+  left: 16px;
+  right: 16px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 10px 16px;
+  border-radius: 20px;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+/* Reproductor en pantalla completa */
+#fullscreen-player {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  background: #000;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+#fullscreen-player.active {
+  display: flex;
+}
+#active-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* Ajusta el video sin recortarlo; usa 'cover' si quieres que llene cada borde */
+}
+#close-video {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  right: 18px;
+  z-index: 35;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 24px;
+  padding: 10px 18px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+a-scene {
+  position: fixed;
+  inset: 0;
+}
 </style>
 </head>
 <body>
+
 <div id="welcome">
-<h1>Un recuerdo para siempre ❤️</h1>
-<p>Permite el acceso a la cámara y apunta hacia cualquiera de las fotografías. Pulsa el botón para comenzar con sonido.</p>
-<button id="start">Iniciar mis recuerdos</button>
+  <h1>Un recuerdo para siempre ❤️</h1>
+  <p>Permite el acceso a la cámara y apunta hacia cualquiera de las 13 fotografías del cuadro. Pulsa el botón para comenzar con sonido.</p>
+  <button id="start">Iniciar mis recuerdos</button>
 </div>
+
 <div id="hint">Apunta la cámara hacia una de las fotografías</div>
 
-<a-scene mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no;"
- color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights"
- vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
-<a-assets>
-<video id="video1" src="video.mp4" preload="auto" playsinline webkit-playsinline crossorigin="anonymous"></video>
-<video id="video2" src="video2.mp4" preload="auto" playsinline webkit-playsinline crossorigin="anonymous"></video>
-<video id="video3" src="video3.mp4" preload="auto" playsinline webkit-playsinline crossorigin="anonymous"></video>
-</a-assets>
-<a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+<!-- Contenedor de video en pantalla completa -->
+<div id="fullscreen-player">
+  <button id="close-video">✕ Volver a cámara</button>
+  <video id="active-video" playsinline webkit-playsinline controls></video>
+</div>
 
-<a-entity id="target1" mindar-image-target="targetIndex: 0">
-<a-video id="overlay1" src="#video1" width="1" height="0.6667" position="0 0 0" visible="false"></a-video>
-</a-entity>
-<a-entity id="target2" mindar-image-target="targetIndex: 1">
-<a-video id="overlay2" src="#video2" width="1" height="0.75" position="0 0 0" visible="false"></a-video>
-</a-entity>
-<a-entity id="target3" mindar-image-target="targetIndex: 2">
-<a-video id="overlay3" src="#video3" width="1" height="0.6667" position="0 0 0" visible="false"></a-video>
-</a-entity>
+<a-scene id="ar-scene"
+  mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no;"
+  color-space="sRGB"
+  renderer="colorManagement: true, physicallyCorrectLights"
+  vr-mode-ui="enabled: false"
+  device-orientation-permission-ui="enabled: false">
+  
+  <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+  <!-- Los 13 targets se inyectan automáticamente desde JavaScript -->
 </a-scene>
 
 <script>
-const startButton=document.getElementById('start');
-const welcome=document.getElementById('welcome');
-const scene=document.querySelector('a-scene');
-const memories=[
- {target:document.getElementById('target1'),video:document.getElementById('video1'),overlay:document.getElementById('overlay1')},
- {target:document.getElementById('target2'),video:document.getElementById('video2'),overlay:document.getElementById('overlay2')},
- {target:document.getElementById('target3'),video:document.getElementById('video3'),overlay:document.getElementById('overlay3')}
-];
-let started=false, activeMemory=null;
+const startButton = document.getElementById('start');
+const welcome = document.getElementById('welcome');
+const scene = document.getElementById('ar-scene');
+const player = document.getElementById('fullscreen-player');
+const activeVideo = document.getElementById('active-video');
+const closeVideoBtn = document.getElementById('close-video');
 
-function stopMemory(memory){
- if(!memory)return;
- memory.overlay.setAttribute('visible',false);
- memory.video.pause();
- try{memory.video.currentTime=0;}catch(e){}
- if(activeMemory===memory)activeMemory=null;
-}
-memories.forEach(memory=>{
- memory.target.addEventListener('targetFound',()=>{
-   if(!started)return;
-   if(activeMemory && activeMemory!==memory)stopMemory(activeMemory);
-   activeMemory=memory;
-   memory.overlay.setAttribute('visible',true);
-   memory.video.play().catch(()=>{});
- });
- memory.target.addEventListener('targetLost',()=>stopMemory(memory));
+// Nombres de los 13 archivos en orden (índice 0 = uno.mp4 ... índice 12 = trece.mp4)
+const nombres = [
+  'uno', 'dos', 'tres', 'cuatro', 'cinco',
+  'seis', 'siete', 'ocho', 'nueve', 'diez',
+  'once', 'doce', 'trece'
+];
+
+let started = false;
+let isPlaying = false;
+
+// Crear dinámicamente los 13 targets en la escena
+nombres.forEach((nombre, index) => {
+  const targetEntity = document.createElement('a-entity');
+  targetEntity.setAttribute('mindar-image-target', `targetIndex: ${index}`);
+
+  targetEntity.addEventListener('targetFound', () => {
+    if (!started || isPlaying) return;
+    abrirVideoPantallaCompleta(`${nombre}.mp4`);
+  });
+
+  scene.appendChild(targetEntity);
 });
 
-startButton.addEventListener('click',async()=>{
- startButton.disabled=true;
- startButton.textContent='Abriendo cámara…';
- try{
-   for(const memory of memories){
-     memory.video.muted=false;
-     memory.video.volume=1;
-     await memory.video.play();
-     memory.video.pause();
-     memory.video.currentTime=0;
-   }
-   await scene.systems['mindar-image-system'].start();
-   started=true;
-   welcome.style.display='none';
- }catch(e){
-   startButton.disabled=false;
-   startButton.textContent='Reintentar';
-   alert('No se pudo iniciar. Comprueba que abriste la página con HTTPS y permite el uso de la cámara.');
- }
+function abrirVideoPantallaCompleta(archivoVideo) {
+  isPlaying = true;
+  activeVideo.src = archivoVideo;
+  activeVideo.muted = false;
+  activeVideo.volume = 1;
+  player.classList.add('active');
+
+  activeVideo.play().catch((err) => {
+    console.warn('Error al reproducir automáticamente:', err);
+  });
+}
+
+function cerrarVideo() {
+  activeVideo.pause();
+  activeVideo.removeAttribute('src');
+  activeVideo.load();
+  player.classList.remove('active');
+  
+  // Pequeña pausa de 800ms antes de volver a detectar otra foto para evitar disparos accidentales
+  setTimeout(() => {
+    isPlaying = false;
+  }, 800);
+}
+
+// Cerrar al tocar el botón o cuando termine el saludo
+closeVideoBtn.addEventListener('click', cerrarVideo);
+activeVideo.addEventListener('ended', cerrarVideo);
+
+// Iniciar cámara y desbloquear audio en el navegador
+startButton.addEventListener('click', async () => {
+  startButton.disabled = true;
+  startButton.textContent = 'Abriendo cámara…';
+
+  try {
+    // Desbloquear permisos de audio/video en móviles con el primer archivo
+    activeVideo.src = `${nombres[0]}.mp4`;
+    activeVideo.muted = true;
+    await activeVideo.play();
+    activeVideo.pause();
+    activeVideo.currentTime = 0;
+    activeVideo.muted = false;
+
+    await scene.systems['mindar-image-system'].start();
+    started = true;
+    welcome.style.display = 'none';
+  } catch (e) {
+    startButton.disabled = false;
+    startButton.textContent = 'Reintentar';
+    alert('No se pudo iniciar. Comprueba que abriste la página con HTTPS y permite el uso de la cámara.');
+  }
 });
 </script>
 </body>
